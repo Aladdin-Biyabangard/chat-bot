@@ -1,0 +1,36 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333" # gRPC port
+      - "6334:6334" # REST API port
+    restart: unless-stopped
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  db:
+    container_name: mysql-db
+    hostname: mysql
+    image: mysql:latest
+    platform: linux/amd64
+    restart: always
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-Aladdin.!.!(x)(6)}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-chat-bot}
+    ports:
+      - "3310:3306"
+
+  adminer:
+    container_name: adminer-ui
+    hostname: adminer
+    image: adminer:latest
+    restart: always
+    ports:
+      - "8586:8080"
+
+volumes:
+  db_data:
+  qdrant_storage:

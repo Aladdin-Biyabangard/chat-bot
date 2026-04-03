@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Email</title>
+</head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,sans-serif;color:#0f172a;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:24px 0;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="620" cellspacing="0" cellpadding="0"
+                   style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+                <tr>
+                    <td style="background:#1e293b;color:#ffffff;padding:16px 24px;font-size:18px;font-weight:700;">
+                        Receipt Ready
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:24px;">
+                        <p style="margin:0 0 12px 0;">Dear Guest,</p>
+                        <p style="margin:0 0 12px 0;">Please find attached your payment receipt.</p>
+                        <p style="margin:0 0 12px 0;">
+                            Folio Number: <strong th:text="${folioNumber}">FOLIO-0001</strong>
+                        </p>
+                        <p style="margin:0 0 12px 0;">Thank you for choosing <span
+                                th:text="${hotelName}">StayBoard</span>.</p>
+                        <p style="margin:20px 0 0 0;">Best regards,<br><span th:text="${hotelName}">StayBoard</span></p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

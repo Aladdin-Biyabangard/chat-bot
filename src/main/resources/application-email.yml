@@ -1,0 +1,17 @@
+spring:
+  mail:
+    # Full mailbox address; Yandex/SMTP often require MAIL FROM to match the authenticated user.
+    from: ${SPRING_MAIL_FROM:info@ingress.az}
+    host: "smtp.yandex.com.tr"
+    port: 587
+    username: "info@ingress.az"
+    password: "mlppzdhotfcuvwxv"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          ssl:
+            enable: false
+    protocol: "smtp"

@@ -1,0 +1,111 @@
+<!doctype html>
+<html xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>OTP Verification</title>
+  <style media="all" type="text/css">
+    body {
+      font-family: Helvetica, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f5f6;
+    }
+
+    table {
+      border-collapse: separate;
+      width: 100%;
+    }
+
+    .container {
+      margin: 0 auto;
+      max-width: 600px;
+      padding: 24px 16px;
+    }
+
+    .main {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e0e0e0;
+      padding: 32px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 24px;
+      color: #333333;
+    }
+
+    p {
+      font-size: 16px;
+      margin-bottom: 24px;
+      color: #555555;
+    }
+
+    .otp {
+      font-size: 28px;
+      font-weight: bold;
+      color: #0867ec;
+      text-align: center;
+      margin: 24px 0;
+      letter-spacing: 4px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 14px;
+      color: #9a9ea6;
+      margin-top: 32px;
+    }
+
+    a {
+      color: #0867ec;
+      text-decoration: none;
+    }
+
+    @media only screen and (max-width: 640px) {
+      .main {
+        padding: 24px 16px;
+        border-radius: 8px;
+      }
+      .otp {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+<table role="presentation" class="container">
+  <tr>
+    <td>
+      <table role="presentation" class="main">
+        <tr>
+          <td>
+            <h1>OTP Verification</h1>
+            <p>Dear <label th:text="${fullName}"></label>,</p>
+            <p>We received a request to verify your account. Please use the following One-Time Password (OTP) to complete the verification process:</p>
+
+            <div class="otp"><label th:text="${activationPin}"></label></div>
+
+            <p>This OTP is valid for a limited time. Do not share it with anyone.</p>
+
+            <p>If you did not request this OTP, please ignore this email or contact our support team immediately.</p>
+
+            <p>Best regards,<br/>
+              <b>Support Team</b></p>
+          </td>
+        </tr>
+      </table>
+
+      <div class="footer">
+        &copy; 2026 All rights reserved.
+      </div>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3310/chat-bot}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:Aladdin.!.!(x)(6)}
+
+  jpa:
+    show-sql: false
+    generate-ddl: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+    hibernate:
+      ddl-auto: update
