@@ -13,6 +13,8 @@ qdrant:
   host: ${QDRANT_HOST:localhost}
   grpc:
     port: ${QDRANT_GRPC_PORT:6334}
+  collection:
+    name: ${QDRANT_COLLECTION:my_store}
 
 
 frontend:

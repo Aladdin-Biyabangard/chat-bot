@@ -45,22 +45,24 @@ public class ChatSideEffectsService {
             );
             log.info("ActionLog.ChatSideEffectsService.persistUserChat.DB_SAVE_SUCCESS userId={} courseId={}", userId, courseId);
 
-            // --- 2b. Save in Qdrant / vector index ---
-            Map<String, Object> metadata = new HashMap<>();
-            if (userId != null) {
-                metadata.put("userId", safe(request.getUserId()));
-            }
-            if (courseId != null) {
-                metadata.put("courseId", safe(request.getCourseId()));
-            }
-            metadata.put("type", "user_message");
+            // --- 2b. Vector index only when courseId is set (required metadata for all indexed points) ---
+            if (courseId != null && !courseId.isBlank()) {
+                Map<String, Object> metadata = new HashMap<>();
+                if (userId != null) {
+                    metadata.put("userId", safe(request.getUserId()));
+                }
+                metadata.put("courseId", courseId.strip());
+                metadata.put("type", "user_message");
 
-            var doc = new Document(
-                    safe(request.getCustomMessage()) + " " + safe(aiResponse),
-                    metadata
-            );
+                var doc = new Document(
+                        safe(request.getCustomMessage()) + " " + safe(aiResponse),
+                        metadata
+                );
 
-            indexer.indexDocuments(List.of(doc));
+                indexer.indexDocuments(List.of(doc));
+            } else {
+                log.info("ActionLog.ChatSideEffectsService.persistUserChat.VECTOR_SKIPPED no courseId userId={}", userId);
+            }
             log.info("ActionLog.ChatSideEffectsService.persistUserChat.SUCCESS userId={} courseId={}", userId, courseId);
         } catch (Exception e) {
             log.error("ActionLog.ChatSideEffectsService.persistUserChat.FAILED userId={} courseId={}", userId, courseId, e);

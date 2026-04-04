@@ -13,7 +13,7 @@ import lombok.Setter;
 public class ManualKnowledgeItem {
 
     /**
-     * Boş ola bilər — o zaman yalnız ümumi axtarışda (kurs filteri olmadan) tapılır.
+     * Məcburi — hər indekslənən sənəd üçün {@code courseId} metadata-da saxlanılır.
      */
     private String courseId;
 

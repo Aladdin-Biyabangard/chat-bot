@@ -4,7 +4,7 @@ import az.ingress.aichatbot.ai.AIApplicationFormRequest;
 import az.ingress.aichatbot.kafka.CourseSyncEvent;
 import az.ingress.aichatbot.kafka.CourseSyncFromClient;
 import az.ingress.aichatbot.model.ChatHistoryPageResponse;
-import az.ingress.aichatbot.service.ai.AiApplicationFormResponser;
+import az.ingress.aichatbot.service.chat.AiApplicationFormResponder;
 import az.ingress.aichatbot.service.chat.ChatHistoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +31,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class ChatBotController {
 
-    private final AiApplicationFormResponser aiApplicationFormResponser;
+    private final AiApplicationFormResponder aiApplicationFormResponder;
     private final CourseSyncFromClient listener;
     private final ChatHistoryService chatHistoryService;
 
@@ -46,7 +46,7 @@ public class ChatBotController {
 
     @PostMapping
     public String chatBot(@RequestBody AIApplicationFormRequest request) throws IOException, InterruptedException {
-        return aiApplicationFormResponser.chatBot(request);
+        return aiApplicationFormResponder.chatBot(request);
     }
 
     @PostMapping("/load")

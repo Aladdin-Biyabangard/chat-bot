@@ -56,6 +56,8 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    implementation 'com.theokanning.openai-gpt3-java:client:0.11.0'
 }
 
 dependencyManagement {

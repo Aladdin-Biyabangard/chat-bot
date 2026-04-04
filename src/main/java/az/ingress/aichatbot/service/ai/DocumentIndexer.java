@@ -11,7 +11,7 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-class DocumentIndexer {
+public class DocumentIndexer {
     private final VectorStore vectorStore;
 
     public void indexDocuments(List<Document> documents) {

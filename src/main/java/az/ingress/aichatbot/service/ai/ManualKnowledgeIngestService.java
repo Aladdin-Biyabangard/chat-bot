@@ -5,7 +5,6 @@ import az.ingress.aichatbot.model.ManualKnowledgeItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ public class ManualKnowledgeIngestService {
     private static final int MAX_ITEMS = 100;
     private static final int MAX_TEXT_LEN = 32_000;
 
-    private final VectorStore vectorStore;
+    private final DocumentIndexer documentIndexer;
 
     public int ingest(ManualKnowledgeIngestRequest request) {
         if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
@@ -38,7 +37,7 @@ public class ManualKnowledgeIngestService {
         }
 
         log.info("ActionLog.ManualKnowledgeIngestService.ingest.STARTED count={}", docs.size());
-        vectorStore.add(docs);
+        documentIndexer.indexDocuments(docs);
         log.info("ActionLog.ManualKnowledgeIngestService.ingest.SUCCESS count={}", docs.size());
         return docs.size();
     }
@@ -74,15 +73,15 @@ public class ManualKnowledgeIngestService {
             throw new IllegalArgumentException("items[" + index + "]: text exceeds " + MAX_TEXT_LEN + " characters");
         }
 
+        String courseId = item.getCourseId() != null ? item.getCourseId().strip() : "";
+        if (courseId.isEmpty()) {
+            throw new IllegalArgumentException("items[" + index + "]: courseId is required for vector indexing");
+        }
+
         Map<String, Object> meta = new HashMap<>();
         meta.put("type", hasQa ? "manual_qa" : "manual_context");
         meta.put("source", "manual_ingest");
-
-        String courseId = item.getCourseId() != null ? item.getCourseId().strip() : "";
-        if (!courseId.isEmpty()) {
-            meta.put("courseId", courseId);
-            meta.put("contentLang", MultilingualRetrievalHints.contentLangFromCourseId(courseId));
-        }
+        meta.put("courseId", courseId);
 
         return new Document(text, meta);
     }
