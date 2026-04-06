@@ -1,4 +1,4 @@
-package az.ingress.aichatbot.model;
+package az.ingress.aichatbot.model.auth;
 
 public enum OtpPurpose {
     ACCOUNT_ACTIVATION,

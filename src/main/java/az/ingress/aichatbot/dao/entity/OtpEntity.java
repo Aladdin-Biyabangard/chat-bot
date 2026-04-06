@@ -1,6 +1,6 @@
 package az.ingress.aichatbot.dao.entity;
 
-import az.ingress.aichatbot.model.OtpPurpose;
+import az.ingress.aichatbot.model.auth.OtpPurpose;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

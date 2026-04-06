@@ -20,6 +20,9 @@ qdrant:
 frontend:
   url: ${FRONTEND_URL:http://localhost:8080}
 
+course:
+  url: ${COURSE_URL:http://localhost:8080}
+
 
 application:
   security:

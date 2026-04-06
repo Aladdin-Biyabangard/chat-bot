@@ -1,32 +1,27 @@
 package az.ingress.aichatbot.controller;
 
 import az.ingress.aichatbot.exceptions.UnauthorizedException;
-import az.ingress.aichatbot.model.AuthRequestDto;
-import az.ingress.aichatbot.model.AuthResponseDto;
-import az.ingress.aichatbot.model.LoginResponse;
-import az.ingress.aichatbot.model.OtpRequest;
-import az.ingress.aichatbot.model.RegisterRequest;
-import az.ingress.aichatbot.model.ResendOtpRequest;
-import az.ingress.aichatbot.model.ResetPasswordRequest;
-import az.ingress.aichatbot.model.VerifyCodeRequest;
-import az.ingress.aichatbot.model.VerifyCodeResponse;
+import az.ingress.aichatbot.model.auth.AuthRequestDto;
+import az.ingress.aichatbot.model.auth.AuthResponseDto;
+import az.ingress.aichatbot.model.auth.LoginResponse;
+import az.ingress.aichatbot.model.auth.OtpRequest;
+import az.ingress.aichatbot.model.auth.RegisterRequest;
+import az.ingress.aichatbot.model.auth.ResendOtpRequest;
+import az.ingress.aichatbot.model.auth.ResetPasswordRequest;
 import az.ingress.aichatbot.service.auth.AuthService;
 import az.ingress.aichatbot.util.CookieUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -61,8 +56,16 @@ public class AuthController {
 
     @PostMapping("/sign-up")
     @ResponseStatus(NO_CONTENT)
-    public void registerUser(@RequestBody @Valid RegisterRequest request) {
-        authService.register(request);
+    public void registerUser(@RequestBody @Valid RegisterRequest request,
+                             @RequestParam(required = false) String ref,
+                             @RequestParam(required = false) String program) {
+        authService.register(request, ref, program);
+    }
+
+    @GetMapping("/validate-referral-code")
+    @ResponseStatus(NO_CONTENT)
+    public void validateReferralCode(@RequestParam String ref) {
+        authService.validateReferralCode(ref);
     }
 
     @PostMapping("/resend-otp")

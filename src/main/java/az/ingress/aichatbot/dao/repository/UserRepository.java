@@ -21,10 +21,5 @@ public interface UserRepository extends JpaRepository<UserEntity, Long>, JpaSpec
     @EntityGraph(attributePaths = "roles")
     Optional<UserEntity> findByEmailAndStatus(String email, EntityStatus status);
 
-    @Modifying
-    @Transactional
-    @Query("UPDATE UserEntity u SET u.status=:status WHERE u.email=:email")
-    void updateUserStatus(String email, EntityStatus status);
-
-    boolean existsByEmailAndStatus(String email, EntityStatus status);
+    Optional<UserEntity> findByReferralCode(String ref);
 }

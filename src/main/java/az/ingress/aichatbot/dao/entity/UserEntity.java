@@ -63,6 +63,7 @@ public class UserEntity implements UserDetails {
     @Column(name = "email")
     private String email;
 
+    private String referralCode;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)

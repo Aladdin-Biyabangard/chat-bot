@@ -1,4 +1,4 @@
-package az.ingress.aichatbot.model;
+package az.ingress.aichatbot.model.chat;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

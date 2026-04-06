@@ -2,7 +2,7 @@ package az.ingress.aichatbot.dao.repository;
 
 
 import az.ingress.aichatbot.dao.entity.OtpEntity;
-import az.ingress.aichatbot.model.OtpPurpose;
+import az.ingress.aichatbot.model.auth.OtpPurpose;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

@@ -41,7 +41,7 @@ if ([string]::IsNullOrWhiteSpace($dockerRepoUrl)) {
     $dockerRepoUrl = $dockerHubUsername
 }
 
-$backendImage = "$dockerRepoUrl/hotel-pms-backend:$Tag"
+$backendImage = "$dockerRepoUrl/ingressai:$Tag"
 
 Write-Host "Docker login check..." -ForegroundColor Cyan
 docker info | Out-Null

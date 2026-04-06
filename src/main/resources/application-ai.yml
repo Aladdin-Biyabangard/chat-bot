@@ -1,14 +1,3 @@
-#spring:
-#  ai:
-#    vectorstore:
-#      qdrant:
-#        host: localhost
-#        port: 6334
-#        collection-name: my_store
-#        use-tls: false
-#        initialize-schema: false
-# Max characters per course JSON slice sent to the model (excludes the instruction prompt).
-# Lower this if completions are truncated; raise if you get too many tiny requests.
 context-creator:
   max-course-json-chars: 16000
 
@@ -24,6 +13,3 @@ openai:
     key: ${OPENAI_API_KEY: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}
   model: ${OPENAI_MODEL:gpt-4o-mini}
 
-spring:
-  ai:
-    vectorstore:

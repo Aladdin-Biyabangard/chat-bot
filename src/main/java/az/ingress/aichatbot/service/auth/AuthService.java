@@ -13,17 +13,17 @@ import az.ingress.aichatbot.exceptions.AlreadyExistsException;
 import az.ingress.aichatbot.exceptions.ExpiredRefreshTokenException;
 import az.ingress.aichatbot.exceptions.NotFoundException;
 import az.ingress.aichatbot.exceptions.UnauthorizedException;
-import az.ingress.aichatbot.model.AuthRequestDto;
-import az.ingress.aichatbot.model.AuthResponseDto;
-import az.ingress.aichatbot.model.LoginResponse;
-import az.ingress.aichatbot.model.OtpPurpose;
-import az.ingress.aichatbot.model.OtpRequest;
-import az.ingress.aichatbot.model.RegisterRequest;
-import az.ingress.aichatbot.model.ResendOtpRequest;
-import az.ingress.aichatbot.model.ResetPasswordRequest;
-import az.ingress.aichatbot.model.VerifyCodeRequest;
-import az.ingress.aichatbot.model.VerifyCodeResponse;
+import az.ingress.aichatbot.model.auth.AuthRequestDto;
+import az.ingress.aichatbot.model.auth.AuthResponseDto;
+import az.ingress.aichatbot.model.auth.LoginResponse;
+import az.ingress.aichatbot.model.auth.OtpPurpose;
+import az.ingress.aichatbot.model.auth.OtpRequest;
+import az.ingress.aichatbot.model.auth.RegisterRequest;
+import az.ingress.aichatbot.model.auth.ResendOtpRequest;
+import az.ingress.aichatbot.model.auth.ResetPasswordRequest;
 import az.ingress.aichatbot.service.otp.OtpService;
+import az.ingress.aichatbot.service.referal.ReferalProgramService;
+import az.ingress.aichatbot.service.referal.UserReferalProgramService;
 import az.ingress.aichatbot.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
@@ -64,6 +64,8 @@ public class AuthService {
     JwtUtil jwtUtil;
     RefreshTokenRepository refreshTokenRepository;
     PasswordResetTokenRepository passwordResetTokenRepository;
+    private final UserReferalProgramService userReferalProgramService;
+    private final ReferalProgramService referalProgramService;
 
     @NonFinal
     @Value("${security.jwtProperties.refresh-token-validity-in-days}")
@@ -105,19 +107,17 @@ public class AuthService {
         // Active user — complete login immediately
         user.setLastLogin(now());
         userRepository.save(user);
-
-        // Ensure onboarding record exists (handles users created before this fix)
-
+        userReferalProgramService.completeReferral(user);
         return buildLoginSuccessResponse(user);
     }
 
     @Transactional
-    public void register(RegisterRequest request) {
+    public void register(RegisterRequest request, String ref, String program) {
         validatePasswordMatch(request.getPassword(), request.getPasswordConfirm());
-        var defaultRole = findOrCreateRole(Role.DIRECTOR);
+        var defaultRole = findOrCreateRole(Role.USER);
 
         var existingUser = userRepository.findByEmail(request.getEmail());
-
+        UserEntity lastUser = null;
         if (existingUser.isPresent()) {
             UserEntity user = existingUser.get();
 
@@ -135,14 +135,23 @@ public class AuthService {
                 user.getRoles().clear();
                 user.getRoles().add(defaultRole);
             }
-            userRepository.save(user);
+            UserEntity save = userRepository.save(user);
+            lastUser = save;
             otpService.sendOtp(user.getEmail(), user.getFirstName(), OtpPurpose.ACCOUNT_ACTIVATION);
         } else {
             // No user exists — create new record
             var newUser = buildNewUser(request, defaultRole);
-            userRepository.save(newUser);
+            UserEntity save = userRepository.save(newUser);
+            lastUser = save;
             otpService.sendOtp(newUser.getEmail(), newUser.getFirstName(), OtpPurpose.ACCOUNT_ACTIVATION);
         }
+        if (ref != null && !ref.isBlank()) {
+            userReferalProgramService.handleReferral(lastUser, ref, program);
+        }
+    }
+
+    public void validateReferralCode(String ref) {
+        userReferalProgramService.validateReferralCodeForSignup(ref);
     }
 
     @Transactional

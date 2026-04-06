@@ -1,7 +1,7 @@
 package az.ingress.aichatbot.service.ai;
 
-import az.ingress.aichatbot.model.ManualKnowledgeIngestRequest;
-import az.ingress.aichatbot.model.ManualKnowledgeItem;
+import az.ingress.aichatbot.model.chat.ManualKnowledgeIngestRequest;
+import az.ingress.aichatbot.model.chat.ManualKnowledgeItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;

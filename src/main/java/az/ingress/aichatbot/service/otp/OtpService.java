@@ -3,7 +3,7 @@ package az.ingress.aichatbot.service.otp;
 import az.ingress.aichatbot.dao.entity.OtpEntity;
 import az.ingress.aichatbot.dao.repository.OtpRepository;
 import az.ingress.aichatbot.exceptions.NotFoundException;
-import az.ingress.aichatbot.model.OtpPurpose;
+import az.ingress.aichatbot.model.auth.OtpPurpose;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
@@ -32,16 +33,21 @@ public class SecurityConfig {
     @Value("${frontend.url}")
     String FRONTEND_URL;
 
+    @Value("${course.url}")
+    String COURSE_URL;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(corsConfigurer -> corsConfigurer.configurationSource(request -> {
                     CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of(FRONTEND_URL, "https://ingress.academy/**", "https://*./ingress.academy/**", "http://localhost:4000/course-ms/api/**"));
+                    config.setAllowedOrigins(List.of(FRONTEND_URL, COURSE_URL));
                     config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
                     config.setAllowedHeaders(List.of("*"));
                     config.setAllowCredentials(true);
                     config.setMaxAge(3600L);
+                    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                    source.registerCorsConfiguration("/**", config);
                     return config;
                 }))
                 .csrf(AbstractHttpConfigurer::disable)

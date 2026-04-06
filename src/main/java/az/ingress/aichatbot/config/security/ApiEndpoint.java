@@ -27,6 +27,7 @@ public enum ApiEndpoint {
 
     AUTH_GET_LOGGED_IN_USER("/api/v1/auth", HttpMethod.GET, allRoles()),
     AUTH_SIGN_UP("/api/v1/auth/sign-up", HttpMethod.POST, PUBLIC),
+    AUTH_VALIDATE_REFERRAL_CODE("/api/v1/auth/validate-referral-code", HttpMethod.GET, PUBLIC),
     AUTH_VERIFY_OTP("/api/v1/auth/verify-otp", HttpMethod.POST, PUBLIC),
     AUTH_RESEND_OTP("/api/v1/auth/resend-otp", HttpMethod.POST, PUBLIC),
     AUTH_SIGN_IN("/api/v1/auth/sign-in", HttpMethod.POST, PUBLIC),
@@ -38,9 +39,12 @@ public enum ApiEndpoint {
     CHAT("api/v1/chat", HttpMethod.POST, allRoles()),
     CHAT_HISTORY("api/v1/chat/history", HttpMethod.GET, allRoles()),
     MANUAL_KNOWLEDGE_INGEST("api/v1/chat/manual-knowledge", HttpMethod.POST, ADMIN, DIRECTOR),
-    LOAD_COURSE("api/v1/chat/load", HttpMethod.POST, PUBLIC);
+    LOAD_COURSE("api/v1/chat/load", HttpMethod.POST, PUBLIC),
 
-    // Onboarding    Controller
+    RF_PR_CREATE("api/v1/referal", HttpMethod.POST, adminAndDirector()),
+    RF_PR_SEARCH("api/v1/referal/search", HttpMethod.GET, allRoles()),
+    RF_PR_INVITEES("api/v1/referal/invitees", HttpMethod.GET, allRoles());
+
 
     private final String pathPattern;
     private final HttpMethod httpMethod;
@@ -59,11 +63,10 @@ public enum ApiEndpoint {
     public static ApiSecurityLevel[] allRoles() {
         return new ApiSecurityLevel[]{ADMIN, DIRECTOR, USER};
     }
-//
-//
-//    public static ApiSecurityLevel[] adminAndDirector() {
-//        return new ApiSecurityLevel[]{ADMIN, DIRECTOR};
-//    }
+
+    public static ApiSecurityLevel[] adminAndDirector() {
+        return new ApiSecurityLevel[]{ADMIN, DIRECTOR};
+    }
 //
 //    public static ApiSecurityLevel[] adminAndFrontDeskAndManagerAndHousekeeping() {
 //        return new ApiSecurityLevel[]{DIRECTOR, ADMIN, FRONT_DESK, MANAGER, HOUSEKEEPING};

@@ -5,12 +5,14 @@ services:
     restart: always
     platform: linux/amd64
     volumes:
-      - db_data:/var/lib/mysql
+      - chat_db_data:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
     ports:
       - 3310:3306
+    networks:
+      - chat-bot-network
 
   qdrant:
     image: qdrant/qdrant:latest
@@ -20,21 +22,24 @@ services:
       - "6334:6334"
     volumes:
       - qdrant_chat_storage:/qdrant/storage
+    networks:
+      - chat-bot-network
 
   chat-ms:
     image: ${BACKEND_IMAGE}
     container_name: chat-bot
     restart: unless-stopped
     ports:
-      - "9190:9190"
+      - "9190:8080"
     environment:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       COURSE_SERVICE_URL: ${COURSE_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
       QDRANT_HOST: qdrant
       QDRANT_GRPC_PORT: 6334
-      OPENAI_API_KEY:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
     depends_on:
       - db
       - qdrant
@@ -50,23 +55,23 @@ services:
     networks:
       - chat-bot-network
 
-  reverse_proxy:
-    image: nginx:latest
-    hostname: proxy
-    container_name: reverse_proxy
-    ports:
-      - "80:80"
-      - "443:443"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - ./nginx-conf/nginx.conf:/etc/nginx/nginx.conf
-      - ./nginx-conf/cert/api.ingress.academy.pem:/etc/nginx/ssl/cert.pem
-      - ./nginx-conf/cert/api.ingress.academy.key:/etc/nginx/ssl/key.pem
+#  reverse_proxy:
+#    image: nginx:latest
+#    hostname: proxy
+#    container_name: reverse_proxy
+#    ports:
+#      - "80:80"
+#      - "443:443"
+#    extra_hosts:
+#      - "host.docker.internal:host-gateway"
+#    volumes:
+#      - ./nginx-conf/nginx.conf:/etc/nginx/nginx.conf
+#      - ./nginx-conf/cert/api.ingress.academy.pem:/etc/nginx/ssl/cert.pem
+#      - ./nginx-conf/cert/api.ingress.academy.key:/etc/nginx/ssl/key.pem
 
 volumes:
-  db_data:
-  nginx:
+  chat_db_data:
+#  nginx:
   qdrant_chat_storage:
 
 networks:

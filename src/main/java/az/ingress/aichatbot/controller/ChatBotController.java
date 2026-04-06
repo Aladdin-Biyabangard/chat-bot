@@ -3,13 +3,12 @@ package az.ingress.aichatbot.controller;
 import az.ingress.aichatbot.ai.AIApplicationFormRequest;
 import az.ingress.aichatbot.kafka.CourseSyncEvent;
 import az.ingress.aichatbot.kafka.CourseSyncFromClient;
-import az.ingress.aichatbot.model.ChatHistoryPageResponse;
+import az.ingress.aichatbot.model.chat.ChatHistoryPageResponse;
 import az.ingress.aichatbot.service.chat.AiApplicationFormResponder;
 import az.ingress.aichatbot.service.chat.ChatHistoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,12 +20,6 @@ import java.io.IOException;
 
 @Slf4j
 @RestController
-@CrossOrigin(originPatterns = {
-        "http://localhost:*",
-        "http://127.0.0.1:*",
-        "https://ingress.academy",
-        "https://*.ingress.academy"
-})
 @RequestMapping("api/v1/chat")
 @RequiredArgsConstructor
 public class ChatBotController {
