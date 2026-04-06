@@ -25,6 +25,9 @@ public interface UserReferalProgramRepository extends JpaRepository<UserReferalP
 
     int countByReferrerAndStatus(UserEntity user, EntityStatus status);
 
+    int countByReferrerAndReferalProgramAndStatus(
+            UserEntity referrer, ReferalProgramEntity referalProgram, EntityStatus status);
+
     @Query("""
             SELECT u FROM UserReferalProgramEntity u
             JOIN FETCH u.invitedUser i

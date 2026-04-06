@@ -14,9 +14,9 @@ public class ReferalProgramResponse {
 
     private String subtitle;
 
-    private int progressCurrent;
+    private double progressCurrent;
 
-    private int proggressGoal;
+    private double eachProgress;
 
     private String progressHint;
 

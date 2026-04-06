@@ -62,6 +62,10 @@ dependencies {
 
     implementation 'org.modelmapper:modelmapper:3.2.0'
 
+    // ================= FILE STORAGE (GCP) =================
+    implementation "com.google.cloud:google-cloud-storage:${googleCloudStorageVersion}"
+    implementation "com.google.auth:google-auth-library-oauth2-http:${googleAuthVersion}"
+
 }
 
 dependencyManagement {

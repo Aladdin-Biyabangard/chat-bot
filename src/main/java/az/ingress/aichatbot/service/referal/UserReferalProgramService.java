@@ -26,6 +26,7 @@ import static az.ingress.aichatbot.exceptions.ExceptionConstants.NOT_FOUND;
 public class UserReferalProgramService {
 
     private static final String REFERRAL_CODE_ENTITY = "REFERRAL_CODE";
+    private static final String REFERAL_PROGRAM = "Referal-program";
 
     private final ReferalProgramService referalProgramService;
     private final UserReferalProgramRepository userReferalProgramRepository;
@@ -59,6 +60,11 @@ public class UserReferalProgramService {
         if (!codeRow.getReferalProgram().getId().equals(pid)) {
             throw new IllegalArgumentException("REFERRAL_PROGRAM_MISMATCH");
         }
+        if (!referalProgramService.isReferalProgramAcceptingReferrals(codeRow.getReferalProgram())) {
+            throw new NotFoundException(
+                    NOT_FOUND.formatCode(REFERAL_PROGRAM),
+                    NOT_FOUND.formatMessage(REFERAL_PROGRAM, pid));
+        }
 
         return userReferalProgramRepository.findInviteesByReferrerProgramAndCode(currentUser, pid, code).stream()
                 .map(row -> {
@@ -84,7 +90,13 @@ public class UserReferalProgramService {
             throw new IllegalArgumentException("REFERRAL_CODE_REQUIRED");
         }
         String code = ref.trim();
-        if (referalProgramCodeRepository.findByCode(code).isEmpty()) {
+        var row = referalProgramCodeRepository.findByCode(code);
+        if (row.isEmpty()) {
+            throw new NotFoundException(
+                    NOT_FOUND.formatCode(REFERRAL_CODE_ENTITY),
+                    NOT_FOUND.formatMessage("Referral code", code));
+        }
+        if (!referalProgramService.isReferalProgramAcceptingReferrals(row.get().getReferalProgram())) {
             throw new NotFoundException(
                     NOT_FOUND.formatCode(REFERRAL_CODE_ENTITY),
                     NOT_FOUND.formatMessage("Referral code", code));
@@ -112,6 +124,9 @@ public class UserReferalProgramService {
                 throw new IllegalArgumentException("REFERRAL_PROGRAM_MISMATCH");
             }
             program = row.getReferalProgram();
+            if (!referalProgramService.isReferalProgramAcceptingReferrals(program)) {
+                return;
+            }
             referrer = row.getReferrer();
         } else if (programCode != null && !programCode.isBlank()) {
             program = referalProgramService.findRfProgramIfExists(programCode);

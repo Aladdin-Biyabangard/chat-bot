@@ -43,7 +43,13 @@ public enum ApiEndpoint {
 
     RF_PR_CREATE("api/v1/referal", HttpMethod.POST, adminAndDirector()),
     RF_PR_SEARCH("api/v1/referal/search", HttpMethod.GET, allRoles()),
-    RF_PR_INVITEES("api/v1/referal/invitees", HttpMethod.GET, allRoles());
+    RF_PR_INVITEES("api/v1/referal/invitees", HttpMethod.GET, allRoles()),
+
+    RF_REWARD_TIERS_MANAGE("api/v1/referal/reward-tiers/manage", HttpMethod.GET, adminAndDirector()),
+    RF_REWARD_TIERS_GET("api/v1/referal/reward-tiers", HttpMethod.GET, allRoles()),
+    RF_REWARD_TIER_CREATE("api/v1/referal/reward-tiers", HttpMethod.POST, adminAndDirector()),
+    RF_REWARD_TIER_PATCH("api/v1/referal/reward-tiers/*", HttpMethod.PATCH, adminAndDirector()),
+    RF_REWARD_TIER_DELETE("api/v1/referal/reward-tiers/*", HttpMethod.DELETE, adminAndDirector());
 
 
     private final String pathPattern;

@@ -2,8 +2,7 @@ package az.ingress.aichatbot.dao.entity;
 
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -16,8 +15,8 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+import static jakarta.persistence.EnumType.STRING;
 import static jakarta.persistence.FetchType.EAGER;
-import static jakarta.persistence.GenerationType.IDENTITY;
 
 @EqualsAndHashCode(of = "id")
 @AllArgsConstructor
@@ -40,9 +39,12 @@ public class ReferalProgramEntity {
 
     private int progressCurrent;
 
-    private int proggressGoal;
+    private double eachProgress;
 
     private String progressHint;
+
+    @Enumerated(STRING)
+    private EntityStatus status;
 
     @ElementCollection(fetch = EAGER)
     @Builder.Default

@@ -10,6 +10,7 @@ import az.ingress.aichatbot.dao.repository.UserRepository;
 import az.ingress.aichatbot.exceptions.NotFoundException;
 import az.ingress.aichatbot.model.referal.ReferalProgramRequest;
 import az.ingress.aichatbot.model.referal.ReferalProgramResponse;
+import az.ingress.aichatbot.model.referal.ReferalProgramUpdateRequest;
 import az.ingress.aichatbot.util.AuthHelper;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -22,6 +23,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 import static az.ingress.aichatbot.dao.entity.EntityStatus.ACTIVE;
+import static az.ingress.aichatbot.dao.entity.EntityStatus.INACTIVE;
 import static az.ingress.aichatbot.exceptions.ExceptionConstants.NOT_FOUND;
 
 @Service
@@ -40,6 +42,7 @@ public class ReferalProgramService {
     public ReferalProgramResponse create(ReferalProgramRequest request) {
         var entity = modelMapper.map(request, ReferalProgramEntity.class);
         entity.setId(request.getProgram());
+        entity.setStatus(ACTIVE);
         var savedProgram = referalProgramRepository.save(entity);
 
         var response = modelMapper.map(savedProgram, ReferalProgramResponse.class);
@@ -57,9 +60,65 @@ public class ReferalProgramService {
     }
 
     public ReferalProgramEntity findRfProgramIfExists(String program) {
-        return referalProgramRepository.findById(program).orElseThrow(() ->
+        ReferalProgramEntity entity = referalProgramRepository.findById(program).orElseThrow(() ->
                 new NotFoundException(NOT_FOUND.formatCode(REFERAL_PROGRAM),
                         NOT_FOUND.formatMessage(REFERAL_PROGRAM, program)));
+        if (!isReferalProgramAcceptingReferrals(entity)) {
+            throw new NotFoundException(NOT_FOUND.formatCode(REFERAL_PROGRAM),
+                    NOT_FOUND.formatMessage(REFERAL_PROGRAM, program));
+        }
+        return entity;
+    }
+
+    /**
+     * {@code null} status köhnə sətirlər üçün aktiv hesab olunur.
+     */
+    public boolean isReferalProgramAcceptingReferrals(ReferalProgramEntity program) {
+        return program.getStatus() == null || program.getStatus() == ACTIVE;
+    }
+
+    @Transactional
+    public ReferalProgramResponse update(String programId, ReferalProgramUpdateRequest request) {
+        ReferalProgramEntity entity = referalProgramRepository.findById(programId).orElseThrow(() ->
+                new NotFoundException(NOT_FOUND.formatCode(REFERAL_PROGRAM),
+                        NOT_FOUND.formatMessage(REFERAL_PROGRAM, programId)));
+        if (!isReferalProgramAcceptingReferrals(entity)) {
+            throw new NotFoundException(NOT_FOUND.formatCode(REFERAL_PROGRAM),
+                    NOT_FOUND.formatMessage(REFERAL_PROGRAM, programId));
+        }
+        if (request.getHighlight() != null) {
+            entity.setHighlight(request.getHighlight());
+        }
+        if (request.getTitle() != null) {
+            entity.setTitle(request.getTitle());
+        }
+        if (request.getSubtitle() != null) {
+            entity.setSubtitle(request.getSubtitle());
+        }
+        if (request.getEachProgress() != null) {
+            entity.setEachProgress(request.getEachProgress());
+        }
+        if (request.getProgressHint() != null) {
+            entity.setProgressHint(request.getProgressHint());
+        }
+        if (request.getBadges() != null) {
+            entity.setBadges(new ArrayList<>(request.getBadges()));
+        }
+        var saved = referalProgramRepository.save(entity);
+        var user = authHelper.getAuthenticatedUser();
+        var response = modelMapper.map(saved, ReferalProgramResponse.class);
+        response.setProgram(saved.getId());
+        response.setReferralCode(resolveProgramReferralCode(saved, user));
+        return response;
+    }
+
+    @Transactional
+    public void deactivate(String programId) {
+        ReferalProgramEntity entity = referalProgramRepository.findById(programId).orElseThrow(() ->
+                new NotFoundException(NOT_FOUND.formatCode(REFERAL_PROGRAM),
+                        NOT_FOUND.formatMessage(REFERAL_PROGRAM, programId)));
+        entity.setStatus(INACTIVE);
+        referalProgramRepository.save(entity);
     }
 
     @Transactional
@@ -67,9 +126,13 @@ public class ReferalProgramService {
         var user = authHelper.getAuthenticatedUser();
         List<ReferalProgramResponse> programs = new ArrayList<>();
         for (ReferalProgramEntity rp : referalProgramRepository.findAll()) {
+            if (!isReferalProgramAcceptingReferrals(rp)) {
+                continue;
+            }
             var response = modelMapper.map(rp, ReferalProgramResponse.class);
             response.setProgram(rp.getId());
-            response.setProgressCurrent(calculateProgress(user));
+            int activeInvites = countActiveInvitesForProgram(user, rp);
+            response.setProgressCurrent(activeInvites * rp.getEachProgress());
             response.setReferralCode(resolveProgramReferralCode(rp, user));
             programs.add(response);
         }
@@ -131,7 +194,9 @@ public class ReferalProgramService {
         return "ING-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
 
-    public int calculateProgress(UserEntity user) {
-        return userReferalProgramRepository.countByReferrerAndStatus(user, ACTIVE);
+    /** Proqram üzrə tamamlanmış (ACTIVE) dəvət olunmuş user sayı. */
+    private int countActiveInvitesForProgram(UserEntity user, ReferalProgramEntity program) {
+        return userReferalProgramRepository.countByReferrerAndReferalProgramAndStatus(
+                user, program, ACTIVE);
     }
 }
