@@ -1,5 +1,5 @@
 server:
-  port: 9190
+  port: 9090
 
 # Swagger UI: http://host:port/swagger-ui.html  |  OpenAPI JSON: /v3/api-docs
 springdoc:
@@ -23,10 +23,17 @@ frontend:
 course:
   url: ${COURSE_URL:http://localhost:8080}
 
+# Brauzer CORS: sxem + host + port (path yox). Student portal, prod IP və ingress.academy
+cors:
+  additional-allowed-origins: ${CORS_ADDITIONAL_ALLOWED_ORIGINS:http://localhost:9190,http://65.21.51.215,http://65.21.51.215:8030,https://ingress.academy,http://ingress.academy}
 
-application:
-  security:
-    jwt:
-      expiration: 86400000
-      refresh-expiration: 604800000 # 7 gün
-      key: ${SECURITY_KEY:QmFzZTY0IGVuY29kaW5nIHNjaGVtZXMgYXJlIGNvbW1vbmx5IHVzZWQgd2hlbiB0aGVyZSBpcyBhIG5lZWQgdG8gZW5jb2RlIGJpbmFyeSBkYXRhLCBlc3BlY2lhbGx5IHdoZW4gdGhhdCBkYXRhIG5lZWRzIHRvIGJlIHN0b3JlZCBhbmQgdHJhbnNmZXJyZWQgb3ZlciBtZWRpYSB0aGF0IGFyZSBkZXNpZ25lZCB0byBkZWFsIHdpdGggdGV4dC4gVGhpcyBlbmNvZGluZyBoZWxwcyB0byBlbnN1cmUgdGhhdCB0aGUgZGF0YSByZW1haW5zIGludGFjdCB3aXRob3V0IG1vZGlmaWNhdGlvbiBkdXJpbmcgdHJhbnNwb3J0LiBCYXNlNjQgaXMgdXNlZCBjb21tb25seSBpbiBhIG51bWJlciBvZiBhcHBsaWNhdGlvbnMgaW5jbHVkaW5nIGVtYWlsIHZpYSBNSU1FLCBhcyB3ZWxsIGFzIHN0b3JpbmcgY29tcGxleCBkYXRh}
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+# LinkedIn referral post screenshot yoxlaması (OpenAI vision)
+referral:
+  linkedin-verify:
+    max-image-bytes: ${REFERRAL_LINKEDIN_MAX_IMAGE_BYTES:5242880}

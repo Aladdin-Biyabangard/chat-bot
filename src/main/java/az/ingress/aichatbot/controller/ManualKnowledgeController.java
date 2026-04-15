@@ -20,7 +20,6 @@ public class ManualKnowledgeController {
 
     /**
      * Qdrant-a əl ilə məzmun əlavə: ümumi mətn və ya sual+cavab; istəyə görü kurs id.
-     * Yalnız ADMIN və DIRECTOR (JWT).
      */
     @PostMapping("/manual-knowledge")
     public ManualKnowledgeIngestResponse ingest(@RequestBody ManualKnowledgeIngestRequest request) {

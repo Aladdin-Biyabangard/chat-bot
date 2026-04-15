@@ -1,7 +1,0 @@
-#spring:
-#  kafka:
-#    bootstrap-servers: ${KAFKA_BROKER_HOST_NAME:localhost}:${KAFKA_BROKER_PORT:9092}
-#    consumer:
-#      group-id: ${KAFKA_COURSE_SYNC_GROUP_ID:ai-chat-bot-course-sync}
-#    topic:
-#      course-sync: course-sync-topic

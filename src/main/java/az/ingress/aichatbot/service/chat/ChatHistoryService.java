@@ -1,21 +1,17 @@
 package az.ingress.aichatbot.service.chat;
 
 import az.ingress.aichatbot.dao.entity.ApplicationChatHistoryEntity;
-import az.ingress.aichatbot.dao.entity.UserEntity;
 import az.ingress.aichatbot.dao.repository.ApplicationChatHistoryRepository;
-import az.ingress.aichatbot.exceptions.UnauthorizedException;
+import az.ingress.aichatbot.exceptions.BadException;
 import az.ingress.aichatbot.model.chat.ChatHistoryMessageResponse;
 import az.ingress.aichatbot.model.chat.ChatHistoryPageResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static az.ingress.aichatbot.exceptions.ExceptionConstants.UNAUTHORIZED;
 
 @Service
 @RequiredArgsConstructor
@@ -27,15 +23,10 @@ public class ChatHistoryService {
     private final ApplicationChatHistoryRepository chatHistoryRepository;
 
     @Transactional(readOnly = true)
-    public ChatHistoryPageResponse getHistoryPage(
-            Authentication authentication,
-            Integer size,
-            Long beforeId
-    ) {
-        if (authentication == null || !(authentication.getPrincipal() instanceof UserEntity user)) {
-            throw new UnauthorizedException(UNAUTHORIZED.getCode(), UNAUTHORIZED.formatMessage("unknown"));
+    public ChatHistoryPageResponse getHistoryPage(String userId, Integer size, Long beforeId) {
+        if (userId == null || userId.isBlank()) {
+            throw new BadException("MISSING_USER_ID", "userId is required");
         }
-        String userId = String.valueOf(user.getId());
         int pageSize = Math.clamp(size == null ? DEFAULT_PAGE_SIZE : size, 1, MAX_PAGE_SIZE);
         var pageable = PageRequest.of(0, pageSize + 1);
 

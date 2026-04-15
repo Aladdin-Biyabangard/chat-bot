@@ -17,8 +17,7 @@ import java.util.UUID;
 
 /**
  * Generates a unique traceId for every incoming HTTP request and places it into the SLF4J MDC.
- * After the downstream filters (JWT, HotelContext) have run, it also injects the userId
- * so that every log line automatically carries [traceId=…] [userId=…].
+ * Puts traceId into MDC so log lines can include [traceId=…].
  */
 @Slf4j
 @Component
@@ -40,7 +39,7 @@ public class TraceFilter extends OncePerRequestFilter {
             // Also add trace-id to the response header so the frontend / caller can correlate
             response.setHeader("X-Trace-Id", traceId);
 
-            // 2. Continue the filter chain (JWT + HotelContext filters will run here)
+            // 2. Continue the filter chain
             filterChain.doFilter(request, response);
 
         } finally {

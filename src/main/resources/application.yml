@@ -5,5 +5,3 @@ spring:
       - db
       - ai
       - common
-      - security
-      - email

@@ -8,9 +8,9 @@ FROM eclipse-temurin:21-jdk
 WORKDIR /app
 COPY --from=builder /app/build/libs/*.jar app.jar
 
-ENV PORT=8080
+ENV PORT=9090
 
-EXPOSE 8080
+EXPOSE 9090
 
 # Spring Boot avtomatik PORT-dan oxuyacaq (application.yml-də)
 ENTRYPOINT ["sh", "-c", "java -jar app.jar --server.port=$PORT"]

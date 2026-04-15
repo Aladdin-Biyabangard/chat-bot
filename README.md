@@ -126,6 +126,18 @@ docker run -p 8080:8080 --env-file .env ai-chat-bot
 
 Konteynerdə defolt `PORT=8080` istifadə olunur; Swagger UI ünvanı məsələn: **http://localhost:8080/swagger-ui.html**
 
+### Build + Push (yalnız layihə daxili komanda)
+
+`ingressai-bp.ps1` birbaşa işə düşmür. Bu layihə üçün xüsusi komanda istifadə edin:
+
+```powershell
+.\bp.ps1 -Tag v1.0.0
+```
+
+Qeyd:
+- Komanda yalnız bu layihənin kökündə işləmək üçün məhdudlaşdırılıb.
+- `dockerHubUsername`, `dockerHubPassword`, `dockerRepoUrl` dəyərləri `gradle.properties` faylından oxunur.
+
 ---
 
 ## Layihə strukturu
