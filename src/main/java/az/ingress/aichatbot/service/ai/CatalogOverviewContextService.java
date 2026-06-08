@@ -21,10 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-/**
- * Vektor mağazasındakı mövcud kurs nöqtələrindən kataloq xülasəsi çıxarır və
- * {@code courseId} filtri ilə seçilməyən ümumi kontekst sənədləri yaradır (ümumi suallar üçün).
- */
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -150,24 +147,24 @@ public class CatalogOverviewContextService {
         return """
                 You are an AI that generates rich semantic search contexts for a vector database (Qdrant).
                 Users will ask in Azerbaijani, English, or Russian. Every document's "content" MUST include all three languages.
-
+                
                 %s
-
+                
                 Input: JSON object with key "courses" — array of { "courseId", "courseName", "instructors", "excerpt" }.
                 Values come from existing indexed vectors (aggregated). Use them as facts; do not invent courses or instructors not present in this JSON.
-
+                
                 Your task:
                 Generate several documents that help when users ask GENERAL questions WITHOUT choosing a specific course yet, for example:
                 - What courses / programs does the academy offer? Which one should I pick?
                 - Compare directions, levels, or formats at a high level (no fabricated details beyond the JSON)
                 - Mentors / teachers across the catalog (only names/roles appearing in "instructors" or "excerpt")
                 - How to navigate the catalog, beginner guidance, career-oriented overviews tied to listed courses only
-
+                
                 CRITICAL metadata rules (unlike per-course indexing):
                 - Do NOT put a single real course id into metadata as the primary scope. OMIT the "courseId" metadata key entirely from every document.
                 - Set "type" to "catalog_overview" and "scope" to "catalog" in metadata (plus "academy": "Ingress Academy", "language": "multilingual").
                 - You may mention multiple course names or ids inside the prose "content" when helpful for search, but documents must read as catalog-level context, not a single-course dossier.
-
+                
                 MANDATORY trilingual layout for normal context documents — use these exact labels on their own line, then a paragraph of natural prose (no bullet lists):
                 Azərbaycan:
                 <fluent Azerbaijani text for this perspective>
@@ -175,7 +172,7 @@ public class CatalogOverviewContextService {
                 <fluent English text — same meaning>
                 Русский:
                 <fluent Russian text — same meaning>
-
+                
                 MANDATORY trilingual layout for Q&A documents (metadata type "qa" in addition to catalog tags above):
                 Azərbaycan:
                 Sual: <natural question> Cavab: <clear answer>
@@ -183,25 +180,25 @@ public class CatalogOverviewContextService {
                 Question: <natural question> Answer: <clear answer>
                 Русский:
                 Вопрос: <natural question> Ответ: <clear answer>
-
+                
                 Aim for about 10–16 normal context documents and 8–14 Q&A documents for this batch (fewer if the batch has very few courses).
                 Q&A must reflect real user intent for catalog-level queries in all three languages.
-
+                
                 Output shape (required — OpenAI JSON mode):
                 Return a single JSON object with one property "documents" whose value is the array of all items.
                 Example (structure only):
                 {"documents":[ {...}, {...} ]}
-
+                
                 Each item has "content" (string) and "metadata" (object). Use \\n inside "content" for newlines.
                 Metadata must include: "type" (either a short context label like "catalog_theme" or "qa"), "scope": "catalog", "academy": "Ingress Academy", "language": "multilingual".
                 For Q&A items set "type": "qa". Never include "courseId" in metadata.
-
+                
                 Rules:
                 - Do NOT hallucinate courses, prices, schedules, or mentors absent from the JSON
                 - Each document must be semantically different
                 - Do NOT wrap the response in markdown or code fences
                 - Your entire reply must be one valid JSON object: start with { and end with }
-
+                
                 Return exactly: {"documents":[ ...all document objects... ]}
                 """.formatted(batchHint);
     }
